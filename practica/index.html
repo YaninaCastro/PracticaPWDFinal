@@ -41,7 +41,7 @@
 
     <!--ejercicio 6 axios-->
     
-        <h3>Post</h3>
+        <h3>Post ej6</h3>
 
         <p v-if="post">
             ID: {{ post.id }} <br>
@@ -56,6 +56,27 @@
                 Email: {{ comentario.email }}
             </li>
         </ul>
+    <!--ejercicio 7 axios-->
+        <h3>Posts ej7</h3>
+
+    <ul>
+        <li v-for="post in posts" @click="mostrarComments(post.id)">
+            ID: {{ post.id }} <br>
+            Título: {{ post.title }}
+        </li>
+    </ul>
+
+    <h3>Comentarios</h3>
+
+    <ul>
+        <li v-for="comentario in comentarios">
+            Nombre: {{ comentario.name }} <br>
+            Email: {{ comentario.email }} <br>
+            Comentario: {{ comentario.body }}
+        </li>
+    </ul>
+
+
 
     </div>
 
@@ -81,7 +102,11 @@
 
                 //ejercicio 6
                 post: null,
-                comentarios: []
+                comentarios: [],
+
+                //ejercicio 7
+                posts: [],
+
                 }
 
             },
@@ -91,6 +116,14 @@
             this.mostrarPost();
             this.mostrarComments();
 
+            for (var i = 1; i <= 10; i++) {
+                this.obtenerPost(i)
+                .then((post) => {
+                this.posts.push(post);
+
+                this.posts.sort((a, b) => a.id - b.id);
+            });
+            }
             },
 
             methods: {
