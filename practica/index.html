@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi primera práctica Vue 3</title>
-    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script> 
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script> 
 </head>
 <body>
     <div id="app">
@@ -30,19 +31,38 @@
         <span>Total de tareas: {{totalTareas}}</span><br>
         <span>Tareas pendientes: {{tareasPendientes}}</span>
 
-
+      <!--ejercicio 5 hooks-->
         <ul>
         <li  v-for="evento in listaeventos" >Evento {{ evento.id}}  {{ evento.nombre}} {{evento.timestamp}} </li>
         </ul>
 
     <eventos-hooks v-if="mostrarHooks" @evento="sumarEvento" @destruir="destruirHooks"></eventos-hooks>
 
+
+    <!--ejercicio 6 axios-->
+    
+        <h3>Post</h3>
+
+        <p v-if="post">
+            ID: {{ post.id }} <br>
+            Título: {{ post.title }}
+        </p>
+
+        <h3>Comentarios</h3>
+
+        <ul>
+            <li v-for="comentario in comentarios">
+                Nombre: {{ comentario.name }} <br>
+                Email: {{ comentario.email }}
+            </li>
+        </ul>
+
     </div>
 
     <script
     >
         const {createApp} = Vue;
-        const app = createApp({     //direfencia 2 y 3: En Vue 2, new Vue() creaba una instancia de Vue.
+        const app = createApp({     //diferencia 2 y 3: En Vue 2, new Vue() creaba una instancia de Vue.
             data(){                 //En Vue 3, Vue.createApp() crea una aplicación Vue.Luego, mount('#app') conecta esa aplicación con el elemento HTML indicado.
                 return  {
                 nombre: "Ana García",
@@ -54,9 +74,22 @@
                     { id:2, texto: 'Aprobar finales', completada: false },
                     { id:3, texto: 'Aprender más de Django', completada: false }
                 ],
+
+                //ejercicio 5
                 listaeventos:[],
-                mostrarHooks:true
+                mostrarHooks:true,
+
+                //ejercicio 6
+                post: null,
+                comentarios: []
                 }
+
+            },
+
+            mounted: function() {
+
+            this.mostrarPost();
+            this.mostrarComments();
 
             },
 
@@ -76,12 +109,53 @@
                 this.listaeventos.push(evento)
                 },
 
+            
+            //ejercicio 5-ciclo hooks
             destruirHooks() {
                 this.mostrarHooks=false
-                }
+                },
 
-            
+            //ejercicio 6 axios
+
+            obtenerPost(postId) {
+
+                return axios.get('https://jsonplaceholder.typicode.com/posts/' + postId)
+                .then((response) => response.data)
+                .catch(error => {
+                console.error(error);
+                });
             },
+
+            obtenerComments(postId) {
+
+                return axios.get('https://jsonplaceholder.typicode.com/posts/' + postId + '/comments')
+                .then((response) => response.data)               
+                .catch(error => {
+                console.error(error);
+                });
+            },
+
+
+            mostrarPost() {
+
+                this.obtenerPost(1)
+                    .then((post)=> {
+                      this.post = post;
+                    });
+            },
+
+
+            mostrarComments() {
+
+                this.obtenerComments(1)
+                .then((comentarios) =>{
+                 this.comentarios = comentarios;
+
+                });
+            },
+            },
+
+
 
             computed: {
                 tareasPendientes(){
@@ -104,6 +178,7 @@
         });
 
 
+        //ejercicio 5
         app.component('eventos-hooks', {
         
         template: ` <div style="display:none">
